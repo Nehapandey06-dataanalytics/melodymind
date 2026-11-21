@@ -1,0 +1,50 @@
+# Stateless API: scale freely, roll out with zero downtime, roll back instantly.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: melodymind-api }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector: { matchLabels: { app: melodymind, component: api } }
+  template:
+    metadata: { labels: { app: melodymind, component: api } }
+    spec:
+      containers:
+        - name: api
+          image: melodymind-api
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: melodymind-config }
+            - secretRef: { name: melodymind-secrets }
+          env:
+            - { name: ENABLE_SPOTIFY_AUTO_SYNC, value: "false" }  # worker owns the sync loop
+          startupProbe:       # embedding model load can take a while
+            httpGet: { path: /health, port: 8000 }
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:     # new pods get traffic only when Postgres + Chroma are reachable
+            httpGet: { path: /health/ready, port: 8000 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 8000 }
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 250m, memory: 1Gi }
+            limits: { memory: 2Gi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: melodymind-api }
+spec:
+  selector: { app: melodymind, component: api }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: melodymind-api }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: melodymind, component: api } }

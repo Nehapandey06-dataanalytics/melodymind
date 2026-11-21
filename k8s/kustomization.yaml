@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: melodymind
+resources: [namespace.yaml, configmap.yaml, chroma.yaml, api.yaml, worker.yaml, ingress.yaml]
+# Release = change the tag (git SHA). Rollback = previous tag, or `kubectl rollout undo`.
+images:
+  - name: melodymind-api
+    newName: ghcr.io/OWNER/melodymind-api
+    newTag: REPLACE_WITH_GIT_SHA
+  - name: melodymind-chroma
+    newName: ghcr.io/OWNER/melodymind-chroma
+    newTag: REPLACE_WITH_GIT_SHA

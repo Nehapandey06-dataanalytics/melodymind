@@ -1,0 +1,15 @@
+# Backend dependencies (the project had no requirements.txt).
+# Run `pip freeze > requirements.lock` once in your working venv and commit it
+# if you want fully reproducible builds / rollbacks.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
+python-dotenv>=1.0
+httpx>=0.27
+openai>=1.50
+pydantic>=2.7
+sentence-transformers>=3.0
+# Keep this identical to CHROMA_VERSION in Dockerfile.chroma (client/server must match).
+chromadb==1.5.9
+psycopg[binary]

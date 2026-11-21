@@ -1,0 +1,12 @@
+.env
+**/.env
+.venv*
+**/node_modules
+**/dist
+**/__pycache__
+.git
+chroma_db
+data
+tests
+*.md
+k8s

@@ -1,0 +1,27 @@
+# Same image, exactly ONE replica runs the 60s Spotify auto-sync loop.
+# Not selected by the Service, so it never receives user traffic.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: melodymind-worker }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }   # never two sync loops during a rollout
+  selector: { matchLabels: { app: melodymind, component: worker } }
+  template:
+    metadata: { labels: { app: melodymind, component: worker } }
+    spec:
+      containers:
+        - name: worker
+          image: melodymind-api
+          envFrom:
+            - configMapRef: { name: melodymind-config }
+            - secretRef: { name: melodymind-secrets }
+          env:
+            - { name: ENABLE_SPOTIFY_AUTO_SYNC, value: "true" }
+          startupProbe:
+            httpGet: { path: /health, port: 8000 }
+            periodSeconds: 5
+            failureThreshold: 36
+          resources:
+            requests: { cpu: 250m, memory: 1Gi }
+            limits: { memory: 2Gi }

@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: melodymind-config }
+data:
+  CHROMA_HOST: melodymind-chroma
+  CHROMA_PORT: "8000"
+  SPOTIFY_REDIRECT_URI: https://melodymind.example.com/api/spotify/callback
+  CORS_ORIGINS: https://melodymind.example.com
+  FRONTEND_URL: ""

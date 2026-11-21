@@ -1,0 +1,33 @@
+# Persistent store #2 (vector index). Derived from Postgres: `python rebuild_index.py` can recreate it.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: melodymind-chroma }
+spec:
+  serviceName: melodymind-chroma
+  replicas: 1
+  selector: { matchLabels: { app: melodymind-chroma } }
+  template:
+    metadata: { labels: { app: melodymind-chroma } }
+    spec:
+      containers:
+        - name: chroma
+          image: melodymind-chroma
+          ports: [{ containerPort: 8000 }]
+          readinessProbe:
+            httpGet: { path: /api/v2/heartbeat, port: 8000 }
+          volumeMounts: [{ name: data, mountPath: /data }]
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 1Gi }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 5Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: melodymind-chroma }
+spec:
+  selector: { app: melodymind-chroma }
+  ports: [{ port: 8000, targetPort: 8000 }]
